@@ -4,8 +4,8 @@
 ../Core/Src/main.c:89:6:just_send_ack	1
 ../Core/Src/main.c:94:6:ack_save_and_transmit	1
 ../Core/Src/main.c:100:6:mesaj_isle	7
-../Core/Src/main.c:135:5:main	2
-../Core/Src/main.c:184:6:SystemClock_Config	3
-../Core/Src/main.c:220:13:MX_USART2_UART_Init	2
-../Core/Src/main.c:251:13:MX_GPIO_Init	1
-../Core/Src/main.c:284:6:Error_Handler	1
+../Core/Src/main.c:140:5:main	2
+../Core/Src/main.c:194:6:SystemClock_Config	3
+../Core/Src/main.c:233:13:MX_USART2_UART_Init	2
+../Core/Src/main.c:266:13:MX_GPIO_Init	1
+../Core/Src/main.c:300:6:Error_Handler	1

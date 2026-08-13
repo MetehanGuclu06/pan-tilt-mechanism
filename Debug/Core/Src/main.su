@@ -4,8 +4,8 @@
 ../Core/Src/main.c:89:6:just_send_ack	8	static
 ../Core/Src/main.c:94:6:ack_save_and_transmit	8	static
 ../Core/Src/main.c:100:6:mesaj_isle	8	static
-../Core/Src/main.c:135:5:main	8	static
-../Core/Src/main.c:184:6:SystemClock_Config	72	static
-../Core/Src/main.c:220:13:MX_USART2_UART_Init	8	static
-../Core/Src/main.c:251:13:MX_GPIO_Init	32	static
-../Core/Src/main.c:284:6:Error_Handler	4	static,ignoring_inline_asm
+../Core/Src/main.c:140:5:main	8	static
+../Core/Src/main.c:194:6:SystemClock_Config	72	static
+../Core/Src/main.c:233:13:MX_USART2_UART_Init	8	static
+../Core/Src/main.c:266:13:MX_GPIO_Init	32	static
+../Core/Src/main.c:300:6:Error_Handler	4	static,ignoring_inline_asm
