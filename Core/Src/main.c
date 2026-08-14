@@ -55,11 +55,149 @@ static void MX_GPIO_Init(void);
 static void MX_USART2_UART_Init(void);
 static void MX_TIM1_Init(void);
 /* USER CODE BEGIN PFP */
+//-----------------FONKSİYON PROTOTİPLERİ------------------//
+bool komut(uint8_t *dizi1, uint8_t *dizi2);
 
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+//----------------------PWM METODLARI----------------------//
+void set_pan_servo_CCR(uint8_t angle) {
+	//belirtilen açı değerine göre pan servo motoruna bağlı timer channelinin CCR değerini set eder
+
+	if (0 <= angle && angle <= 180) {
+
+		uint16_t minPulse = 500;   // 0.5 ms
+		uint16_t maxPulse = 2500;  // 2.5 ms
+
+		uint16_t pulse = minPulse
+				+ ((uint32_t) (maxPulse - minPulse) * angle) / 180;
+
+		__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, pulse);
+
+	} else {
+
+	}
+}
+
+void set_tilt_servo_CCR(uint8_t angle) {
+	//belirtilen açı değerine göre tilt servo motoruna bağlı timer channelinin CCR değerini set eder
+	if (00 <= angle && angle <= 180) {
+
+		uint16_t minPulse = 500;   // 0.5 ms
+		uint16_t maxPulse = 2500;  // 2.5 ms
+
+		uint16_t pulse = minPulse
+				+ ((uint32_t) (maxPulse - minPulse) * angle) / 180;
+
+		__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, pulse);
+
+	} else {
+
+	}
+}
+
+void set_pan_servo_angle(uint8_t angle) {
+
+	uint32_t ccr = __HAL_TIM_GET_COMPARE(&htim1, TIM_CHANNEL_1); // mevcut CCR değerini al
+
+}
+
+void set_tilt_servo_angle(uint8_t angle) {
+
+}
+
+//-------------------------KOMUTLAR------------------------//
+
+//---------------------SİSTEM KOMUTLARI--------------------//
+/* bu komutlar sistem tarafından otomatik olarak gönderilecek olan komutlardır (emir alacağı pc den otomatik gönderilir) */
+
+void BOLME1() {
+
+}
+
+void BOLME2() {
+
+}
+
+void BOLME3() {
+
+}
+
+void BOLME4() {
+
+}
+
+//-------------------KULLANICI KOMUTLARI-------------------//
+/* bu komutlar kullanıcı tarafından gönderilecek olan komutlardır sistemden gelmezler, amacı mekanizmayı elle manuel test etmektir */
+/* bu komutları kullanıcı terminal moduna girip o şekilde gönderir */
+/* terminal moduna girmek için "ECOCMDxyz\n" komutu kullanılır, çıkmak için: EXIT00\n*/
+
+void PANACI() {
+
+}
+
+void TLTACI() {
+
+}
+
+void PVTACI() {
+
+}
+
+void HOME00() {
+
+}
+
+void ECHO00() {
+
+}
+
+void EcoSort_CMD() {
+	// bu fonksiyon CMD moduna geçmek için kullanılır
+	uint8_t rxBufferCMD[7];
+
+	HAL_UART_Transmit(&huart2,
+			(uint8_t*) "EcoSort CMD lUtfen komut giriniz. Cikmak icin: EXIT00\n",
+			54, 100);
+
+	while (1) {
+		HAL_UART_Transmit(&huart2, (uint8_t*) "EcoSort CMD\n", 12, 100);
+
+		if (HAL_UART_Receive(&huart2, rxBufferCMD, 7, HAL_MAX_DELAY)
+				== HAL_OK) {
+
+			if (komut(rxBufferCMD, (uint8_t*) "EXIT00")) {
+				HAL_UART_Transmit(&huart2,
+						(uint8_t*) "EcoSort CMD Cikiliyor...\n", 25, 100);
+
+				break; // Terminal modundan çıkar
+
+			} else if (komut(rxBufferCMD, (uint8_t*) "PANACI")) {
+				PANACI();
+
+			} else if (komut(rxBufferCMD, (uint8_t*) "TLTACI")) {
+				TLTACI();
+
+			} else if (komut(rxBufferCMD, (uint8_t*) "PVTACI")) {
+				PVTACI();
+
+			} else if (komut(rxBufferCMD, (uint8_t*) "HOME00")) {
+				HOME00();
+
+			} else if (komut(rxBufferCMD, (uint8_t*) "ECHO00")) {
+				ECHO00();
+
+			} else {
+				HAL_UART_Transmit(&huart2,
+						(uint8_t*) "HATA!_BILINMEYEN_KOMUT\n", 23, 100);
+			}
+		}
+	}
+
+}
 
 //---------------------UART METODLARI----------------------//
 bool equals(uint8_t *dizi1, uint8_t *dizi2) {
@@ -125,7 +263,6 @@ void mesaj_isle() {
 		ack_save_and_transmit();
 	} else if (komut(rxBuffer, (uint8_t*) "ECOCMD")) {
 		EcoSort_CMD();
-		HAL_Delay(5000);
 		ack_save_and_transmit();
 
 	} else {
@@ -133,139 +270,6 @@ void mesaj_isle() {
 				100);
 
 	}
-}
-
-//----------------------PWM METODLARI----------------------//
-
-void set_pan_servo_CCR(uint8_t angle) {
-	//belirtilen açı değerine göre pan servo motoruna bağlı timer channelinin CCR değerini set eder
-
-	if (0 <= angle <= 180) {
-
-		uint16_t minPulse = 500;   // 0.5 ms
-		uint16_t maxPulse = 2500;  // 2.5 ms
-
-		uint16_t pulse = minPulse
-				+ ((uint32_t) (maxPulse - minPulse) * angle) / 180;
-
-		__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, pulse);
-
-	} else {
-
-	}
-}
-
-void set_tilt_servo_CCR(uint8_t angle) {
-	//belirtilen açı değerine göre tilt servo motoruna bağlı timer channelinin CCR değerini set eder
-	if (0 <= angle <= 180) {
-
-		uint16_t minPulse = 500;   // 0.5 ms
-		uint16_t maxPulse = 2500;  // 2.5 ms
-
-		uint16_t pulse = minPulse
-				+ ((uint32_t) (maxPulse - minPulse) * angle) / 180;
-
-		__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, pulse);
-
-	} else {
-
-	}
-}
-
-void set_pan_servo_angle(uint8_t angle) {
-
-	uint32_t ccr = __HAL_TIM_GET_COMPARE(&htim1, TIM_CHANNEL_1); // mevcut CCR değerini al
-
-}
-
-void set_tilt_servo_angle(uint8_t angle) {
-
-}
-
-//-------------------------KOMUTLAR------------------------//
-
-//---------------------SİSTEM KOMUTLARI--------------------//
-/* bu komutlar sistem tarafından otomatik olarak gönderilecek olan komutlardır (emir alacağı pc den otomatik gönderilir) */
-
-void BOLME1() {
-
-}
-
-void BOLME2() {
-
-}
-
-void BOLME3() {
-
-}
-
-void BOLME4() {
-
-}
-
-//-------------------KULLANICI KOMUTLARI-------------------//
-/* bu komutlar kullanıcı tarafından gönderilecek olan komutlardır sistemden gelmezler, amacı mekanizmayı elle manuel test etmektir */
-/* bu komutları kullanıcı terminal moduna girip o şekilde gönderir */
-/* terminal moduna girmek için "ECOCMDxyz\n" komutu kullanılır */
-
-void PANACI() {
-
-}
-
-void TLTACI() {
-
-}
-
-void PVTACI() {
-
-}
-
-void HOME00() {
-
-}
-
-void ECHO00() {
-
-}
-
-void EcoSort_CMD() {
-	// bu fonksiyon CMD moduna geçmek için kullanılır
-	uint8_t rxBufferCMD[7];
-
-	HAL_UART_Transmit(&huart2,
-			(uint8_t*) "EcoSort CMD lUtfen komut giriniz. Cikmak icin: EXIT00\n",
-			54, 100);
-
-	while (1) {
-		if (HAL_UART_Receive(&huart2, rxBufferCMD, 7, HAL_MAX_DELAY)
-				== HAL_OK) {
-
-			if (komut(rxBufferCMD, (uint8_t*) "EXIT00")) {
-
-				break; // Terminal modundan çıkar
-
-			} else if (komut(rxBufferCMD, (uint8_t*) "PANACI")) {
-				PANACI();
-
-			} else if (komut(rxBufferCMD, (uint8_t*) "TLTACI")) {
-				TLTACI();
-
-			} else if (komut(rxBufferCMD, (uint8_t*) "PVTACI")) {
-				PVTACI();
-
-			} else if (komut(rxBufferCMD, (uint8_t*) "HOME00")) {
-				HOME00();
-
-			} else if (komut(rxBufferCMD, (uint8_t*) "ECHO00")) {
-				ECHO00();
-
-			} else {
-				HAL_UART_Transmit(&huart2,
-						(uint8_t*) "HATA!_BILINMEYEN_KOMUT\n", 23, 100);
-			}
-		}
-	}
-
 }
 
 /* USER CODE END 0 */
@@ -320,6 +324,7 @@ int main(void) {
 
 			// veri geldi, işle
 			mesaj_isle();
+
 		} else {
 			// veri gelmedi
 		}
