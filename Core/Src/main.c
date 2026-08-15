@@ -32,11 +32,13 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 // pan ve lilt delayleri (motorların hızlarının ayarlanması içindir)
-#define pan_delay 100
-#define tilt_delay 100
+/* normalde servonun 1 dereceyi seyehat etmesi 2.8333333 ms sürüyor ama 10 olarak kalsın bakarız ona */
+
+#define pan_delay 10
+#define tilt_delay 10
 
 // başlangıçta sistemin home pozisyonuna gelmesi için gereken delay
-#define startup_homeing_delay 1000
+#define startup_homeing_delay 5000
 
 // pan ve tilt motorlarının home pozisyonundaki açı değerleri
 #define pan_servo_home_angle 90
@@ -77,7 +79,7 @@ static void MX_TIM1_Init(void);
 /* USER CODE BEGIN PFP */
 //-----------------FONKSİYON PROTOTİPLERİ------------------//
 bool komut(uint8_t *dizi1, uint8_t *dizi2);
-
+bool komut3(uint8_t *dizi1, uint8_t *dizi2);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -130,13 +132,13 @@ void set_pan_servo_angle(uint8_t angle) {
 
 		} else if (panAngle > angle) {
 
-			for (uint8_t i = panAngle; i >= angle; i--) {
+			for (int i = panAngle; i >= angle; i--) {
 				set_pan_servo_CCR(i);
 				HAL_Delay(pan_delay);
 			}
 		} else if (panAngle < angle) {
 
-			for (uint8_t i = panAngle; i <= angle; i++) {
+			for (int i = panAngle; i <= angle; i++) {
 				set_pan_servo_CCR(i);
 				HAL_Delay(pan_delay);
 			}
@@ -157,13 +159,13 @@ void set_tilt_servo_angle(uint8_t angle) {
 
 		} else if (tiltAngle > angle) {
 
-			for (uint8_t i = tiltAngle; i >= angle; i--) {
+			for (int i = tiltAngle; i >= angle; i--) {
 				set_tilt_servo_CCR(i);
 				HAL_Delay(tilt_delay);
 			}
 		} else if (tiltAngle < angle) {
 
-			for (uint8_t i = tiltAngle; i <= angle; i++) {
+			for (int i = tiltAngle; i <= angle; i++) {
 				set_tilt_servo_CCR(i);
 				HAL_Delay(tilt_delay);
 			}
@@ -241,9 +243,60 @@ void BOLME4() {
 
 void PANACI() {
 
+	uint8_t rxBufferPAN[4];
+
+	while (1) {
+		HAL_UART_Transmit(&huart2,
+				(uint8_t*) "PAN SERVO ACI GIR. Cikmak icin: EXT\n", 36, 100);
+
+		if (HAL_UART_Receive(&huart2, rxBufferPAN, 4, HAL_MAX_DELAY)
+				== HAL_OK) {
+			if (komut3(rxBufferPAN, (uint8_t*) "EXT")) {
+				break; // pan açı ayarlamadan çıkar
+
+			} else {
+				int sayi = (rxBufferPAN[0] - '0') * 100
+						+ (rxBufferPAN[1] - '0') * 10 + (rxBufferPAN[2] - '0');
+
+				if (0 <= sayi && sayi <= 180) {
+					set_pan_servo_angle(sayi);
+				} else {
+					HAL_UART_Transmit(&huart2,
+							(uint8_t*) "HATA!_ACI_0-180_ARASINDA_OLMALI\n", 32,
+							100);
+				}
+			}
+		}
+	}
 }
 
 void TLTACI() {
+
+	uint8_t rxBufferTLT[4];
+
+	while (1) {
+		HAL_UART_Transmit(&huart2,
+				(uint8_t*) "TILT SERVO ACI GIR. Cikmak icin: EXT\n", 37, 100);
+
+		if (HAL_UART_Receive(&huart2, rxBufferTLT, 4, HAL_MAX_DELAY)
+				== HAL_OK) {
+			if (komut3(rxBufferTLT, (uint8_t*) "EXT")) {
+				break; // pan açı ayarlamadan çıkar
+
+			} else {
+				int sayi = (rxBufferTLT[0] - '0') * 100
+						+ (rxBufferTLT[1] - '0') * 10 + (rxBufferTLT[2] - '0');
+
+				if (0 <= sayi && sayi <= 180) {
+					set_tilt_servo_angle(sayi);
+				} else {
+					HAL_UART_Transmit(&huart2,
+							(uint8_t*) "HATA!_ACI_0-180_ARASINDA_OLMALI\n", 32,
+							100);
+				}
+			}
+		}
+	}
 
 }
 
@@ -252,6 +305,9 @@ void PVTACI() {
 }
 
 void HOME00() {
+
+	set_tilt_servo_angle(tilt_servo_home_angle);
+	set_pan_servo_angle(pan_servo_home_angle);
 
 }
 
@@ -264,7 +320,7 @@ void EcoSort_CMD() {
 	uint8_t rxBufferCMD[7];
 
 	HAL_UART_Transmit(&huart2,
-			(uint8_t*) "EcoSort CMD lUtfen komut giriniz. Cikmak icin: EXIT00\n",
+			(uint8_t*) "EcoSort CMD lutfen komut giriniz. Cikmak icin: EXIT00\n",
 			54, 100);
 
 	while (1) {
@@ -315,8 +371,18 @@ bool equals(uint8_t *dizi1, uint8_t *dizi2) {
 }
 
 bool komut(uint8_t *dizi1, uint8_t *dizi2) {
-//hangi komut olduğunu bulmaya yarar
+	// 6 byte den oluşan komutlarda hangi komut olduğunu bulmaya yarar
 	for (int i = 0; i < 6; i++) {
+		if (dizi1[i] != dizi2[i]) {
+			return false;
+		}
+	}
+	return true;
+}
+
+bool komut3(uint8_t *dizi1, uint8_t *dizi2) {
+	//3 byte den oluşan komutlarda hangi komut olduğunu bulmaya yarar
+	for (int i = 0; i < 3; i++) {
 		if (dizi1[i] != dizi2[i]) {
 			return false;
 		}
@@ -332,18 +398,18 @@ void copy_array(uint8_t *dizi1, uint8_t *dizi2) {
 }
 
 void just_send_ack() {
-//mevcut ack yı gönderir
+	//mevcut ack yı gönderir
 	HAL_UART_Transmit(&huart2, rxACK, 10, HAL_MAX_DELAY);
 }
 
 void ack_save_and_transmit() {
-//ack yı kaydeder ve gönderir
+	//ack yı kaydeder ve gönderir
 	copy_array(rxACK, rxBuffer);
 	HAL_UART_Transmit(&huart2, rxACK, 10, HAL_MAX_DELAY);
 }
 
 void mesaj_isle() {
-//UART dan gelen mesajı işlemeye yarar
+	//UART dan gelen mesajı işlemeye yarar
 
 	if (equals(rxBuffer, rxACK)) {
 		//daha önceden mesaj işlendiyse tekrar işlemez direk ack gönderir. (ack loss durumu)
@@ -351,19 +417,19 @@ void mesaj_isle() {
 		just_send_ack();
 
 	} else if (komut(rxBuffer, (uint8_t*) "BOLME1")) {
-		HAL_Delay(5000);
+		BOLME1();
 		ack_save_and_transmit();
 
 	} else if (komut(rxBuffer, (uint8_t*) "BOLME2")) {
-		HAL_Delay(5000);
+		BOLME2();
 		ack_save_and_transmit();
 
 	} else if (komut(rxBuffer, (uint8_t*) "BOLME3")) {
-		HAL_Delay(5000);
+		BOLME3();
 		ack_save_and_transmit();
 
 	} else if (komut(rxBuffer, (uint8_t*) "BOLME4")) {
-		HAL_Delay(5000);
+		BOLME4();
 		ack_save_and_transmit();
 	} else if (komut(rxBuffer, (uint8_t*) "ECOCMD")) {
 		EcoSort_CMD();
