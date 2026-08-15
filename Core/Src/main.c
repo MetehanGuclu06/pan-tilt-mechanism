@@ -31,6 +31,23 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+// pan ve lilt delayleri (motorların hızlarının ayarlanması içindir)
+#define pan_delay 100
+#define tilt_delay 100
+
+// başlangıçta sistemin home pozisyonuna gelmesi için gereken delay
+#define startup_homeing_delay 1000
+
+// pan ve tilt motorlarının home pozisyonundaki açı değerleri
+#define pan_servo_home_angle 90
+#define tilt_servo_home_angle 90
+
+// servo motorların güvenli bir şekilde seyehat edebileceği max ve min açı değerleri (mekanizmayı kırmaması için)
+#define pan_servo_max_angle 180
+#define pan_servo_min_angle 0
+
+#define tilt_servo_max_angle 180
+#define tilt_servo_min_angle 0
 
 /* USER CODE END PD */
 
@@ -47,6 +64,9 @@ UART_HandleTypeDef huart2;
 /* USER CODE BEGIN PV */
 uint8_t rxBuffer[10];
 uint8_t rxACK[10];
+
+volatile uint8_t panAngle;
+volatile uint8_t tiltAngle;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -84,7 +104,7 @@ void set_pan_servo_CCR(uint8_t angle) {
 
 void set_tilt_servo_CCR(uint8_t angle) {
 	//belirtilen açı değerine göre tilt servo motoruna bağlı timer channelinin CCR değerini set eder
-	if (00 <= angle && angle <= 180) {
+	if (0 <= angle && angle <= 180) {
 
 		uint16_t minPulse = 500;   // 0.5 ms
 		uint16_t maxPulse = 2500;  // 2.5 ms
@@ -99,14 +119,98 @@ void set_tilt_servo_CCR(uint8_t angle) {
 	}
 }
 
+/* set_pan_servo_angle() ve set_tilt_servo_angle 0-180 arasında açı girilmesine izin verir,
+ * set_pan_servo_angle_secure() ve set_tilt_servo_angle_secure() belirtilen sistem sınırları içerisinde açı girilmesine
+ *  izin verir (bu sistem sınırları define de tanımlıdır) */
+
 void set_pan_servo_angle(uint8_t angle) {
 
-	uint32_t ccr = __HAL_TIM_GET_COMPARE(&htim1, TIM_CHANNEL_1); // mevcut CCR değerini al
+	if (0 <= angle && angle <= 180) {
+		if (panAngle == angle) {
+
+		} else if (panAngle > angle) {
+
+			for (uint8_t i = panAngle; i >= angle; i--) {
+				set_pan_servo_CCR(i);
+				HAL_Delay(pan_delay);
+			}
+		} else if (panAngle < angle) {
+
+			for (uint8_t i = panAngle; i <= angle; i++) {
+				set_pan_servo_CCR(i);
+				HAL_Delay(pan_delay);
+			}
+		}
+
+		panAngle = angle;
+
+	} else {
+
+	}
 
 }
 
 void set_tilt_servo_angle(uint8_t angle) {
 
+	if (0 <= angle && angle <= 180) {
+		if (tiltAngle == angle) {
+
+		} else if (tiltAngle > angle) {
+
+			for (uint8_t i = tiltAngle; i >= angle; i--) {
+				set_tilt_servo_CCR(i);
+				HAL_Delay(tilt_delay);
+			}
+		} else if (tiltAngle < angle) {
+
+			for (uint8_t i = tiltAngle; i <= angle; i++) {
+				set_tilt_servo_CCR(i);
+				HAL_Delay(tilt_delay);
+			}
+		}
+
+		tiltAngle = angle;
+
+	} else {
+
+	}
+
+}
+
+void set_pan_servo_angle_secure(uint8_t angle) {
+
+	if (pan_servo_min_angle <= angle && angle <= pan_servo_max_angle) {
+
+		set_pan_servo_angle(angle);
+
+	} else {
+
+	}
+
+}
+
+void set_tilt_servo_angle_secure(uint8_t angle) {
+
+	if (tilt_servo_min_angle <= angle && angle <= tilt_servo_max_angle) {
+
+		set_tilt_servo_angle(angle);
+
+	} else {
+
+	}
+
+}
+
+void startup_homeing(uint8_t pan_angle, uint8_t tilt_angle) {
+	//  standart homeing işlemi için kullanılmaz!!!! SADECE başlangıçta homeing işlemi için kullanılır.
+
+	set_pan_servo_CCR(pan_angle);
+	set_tilt_servo_CCR(tilt_angle);
+
+	panAngle = pan_angle;
+	tiltAngle = tilt_angle;
+
+	HAL_Delay(startup_homeing_delay);
 }
 
 //-------------------------KOMUTLAR------------------------//
@@ -305,9 +409,13 @@ int main(void) {
 	MX_USART2_UART_Init();
 	MX_TIM1_Init();
 	/* USER CODE BEGIN 2 */
-	//timeri pwm modunda başlat
+	// timeri pwm modunda başlat
 	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
+
+	// startup homeing:
+	startup_homeing(pan_servo_home_angle, tilt_servo_home_angle);
+
 	/* USER CODE END 2 */
 
 	/* Infinite loop */
