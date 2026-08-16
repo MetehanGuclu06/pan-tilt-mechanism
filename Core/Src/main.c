@@ -51,6 +51,8 @@
 #define tilt_servo_max_angle 180
 #define tilt_servo_min_angle 0
 
+// hazneden atığın düşmesi için gerekli olan delay
+#define drop_delay 3000
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -215,6 +217,14 @@ void startup_homeing(uint8_t pan_angle, uint8_t tilt_angle) {
 	HAL_Delay(startup_homeing_delay);
 }
 
+void homeing() {
+	//standart homeing işlemi için kullanılan fonksiyon
+
+	set_tilt_servo_angle(tilt_servo_home_angle);
+	set_pan_servo_angle(pan_servo_home_angle);
+
+}
+
 //-------------------------KOMUTLAR------------------------//
 
 //---------------------SİSTEM KOMUTLARI--------------------//
@@ -222,17 +232,45 @@ void startup_homeing(uint8_t pan_angle, uint8_t tilt_angle) {
 
 void BOLME1() {
 
+	set_pan_servo_angle(45);
+	set_tilt_servo_angle(45);
+
+	HAL_Delay(drop_delay); //hazneden atığın düşmesi için gerekli olan delay
+
+	homeing();
+
 }
 
 void BOLME2() {
+
+	set_pan_servo_angle(135);
+	set_tilt_servo_angle(45);
+
+	HAL_Delay(drop_delay); //hazneden atığın düşmesi için gerekli olan delay
+
+	homeing();
 
 }
 
 void BOLME3() {
 
+	set_pan_servo_angle(45);
+	set_tilt_servo_angle(135);
+
+	HAL_Delay(drop_delay); //hazneden atığın düşmesi için gerekli olan delay
+
+	homeing();
+
 }
 
 void BOLME4() {
+
+	set_pan_servo_angle(135);
+	set_tilt_servo_angle(135);
+
+	HAL_Delay(drop_delay); //hazneden atığın düşmesi için gerekli olan delay
+
+	homeing();
 
 }
 
@@ -361,7 +399,7 @@ void EcoSort_CMD() {
 
 //---------------------UART METODLARI----------------------//
 bool equals(uint8_t *dizi1, uint8_t *dizi2) {
-//tüm mesajı karşılaştırır
+	//tüm mesajı karşılaştırır
 	for (int i = 0; i < 10; i++) {
 		if (dizi1[i] != dizi2[i]) {
 			return false;
@@ -391,7 +429,7 @@ bool komut3(uint8_t *dizi1, uint8_t *dizi2) {
 }
 
 void copy_array(uint8_t *dizi1, uint8_t *dizi2) {
-//dizi2 yi dizi1 e kopyalar
+	//dizi2 yi dizi1 e kopyalar
 	for (int i = 0; i < 10; i++) {
 		dizi1[i] = dizi2[i];
 	}
@@ -442,6 +480,21 @@ void mesaj_isle() {
 	}
 }
 
+//--------------STRES TESTI-----------//
+
+void stres_testi() {
+
+	while (1) {
+		BOLME1();
+		BOLME2();
+		BOLME3();
+		BOLME4();
+
+		HAL_Delay(5000);
+	}
+
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -481,6 +534,9 @@ int main(void) {
 
 	// startup homeing:
 	startup_homeing(pan_servo_home_angle, tilt_servo_home_angle);
+
+	// mekanizma stres testi fonksiyonu
+	stres_testi();
 
 	/* USER CODE END 2 */
 
