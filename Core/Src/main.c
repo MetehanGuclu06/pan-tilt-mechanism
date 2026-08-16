@@ -34,7 +34,7 @@
 // pan ve lilt delayleri (motorların hızlarının ayarlanması içindir)
 /* normalde servonun 1 dereceyi seyehat etmesi 2.8333333 ms sürüyor ama 10 olarak kalsın bakarız ona */
 
-#define pan_delay 10
+#define pan_delay 3
 #define tilt_delay 10
 
 // başlangıçta sistemin home pozisyonuna gelmesi için gereken delay
@@ -486,8 +486,11 @@ void stres_testi() {
 
 	while (1) {
 		BOLME1();
+		HAL_Delay(5000);
 		BOLME2();
+		HAL_Delay(5000);
 		BOLME3();
+		HAL_Delay(5000);
 		BOLME4();
 
 		HAL_Delay(5000);
