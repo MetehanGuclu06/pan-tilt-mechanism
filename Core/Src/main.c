@@ -32,10 +32,13 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 // pan ve lilt delayleri (motorların hızlarının ayarlanması içindir)
-/* normalde servonun 1 dereceyi seyehat etmesi 2.8333333 ms sürüyor ama 10 olarak kalsın bakarız ona */
+/* normalde servonun 1 dereceyi seyehat etmesi 2.8333333 ms sürüyor ve bu değeri yükseltince motor titreme yapıyor bu yüzden bu değere yakın kalması daha iyi
+ * titreme yapmasının sebebi motorun o gereksiz olan delay kısmında (mesela 10 yapar isen 7ms boyunca) konumunu sabit tutmaya çalışması ivemden dolayı da
+ * sıkıntı yaratıyor bu durum
+ * yani max hıza yakın olması gereksiz delay olmaması daha iyi bir durum bu sebepten ötürü */
 
 #define pan_delay 3
-#define tilt_delay 10
+#define tilt_delay 5
 
 // başlangıçta sistemin home pozisyonuna gelmesi için gereken delay
 #define startup_homeing_delay 5000
@@ -480,7 +483,7 @@ void mesaj_isle() {
 	}
 }
 
-//--------------STRES TESTI-----------//
+//----------------------STRES TESTI------------------------//
 
 void stres_testi() {
 
