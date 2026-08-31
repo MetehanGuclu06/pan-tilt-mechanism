@@ -229,6 +229,35 @@ void homeing() {
 }
 
 //-------------------------KOMUTLAR------------------------//
+/*
+ sistem komutları:
+ bu komutlar sistem tarafından otomatik olarak gönderilecek olan komutlardır (emir alacağı pc den otomatik gönderilir)
+
+ BOLME1xyz\n  //yani yapı şu 6 karakter komut,3 karakter ack,\n (1 karakter) toplam 10 karakter den oluşan komut frame leri
+ BOLME2xyz\n
+ BOLME3xyz\n
+ BOLME4xyz\n
+
+
+ ack için özel komut yok echo yapacak
+
+
+
+ kullanıcı komutları:
+ bu komutlar kullanıcı tarafından gönderilecek olan komutlardır sistemden gelmezler, amacı mekanizmayı elle manuel test etmektir
+
+ bu komutları kullanıcı terminal moduna girip o şekilde gönderir
+ terminal moduna girmek için "ECOCMDxyz\n" komutu kullanılır, çıkmak için: "EXIT00\n"
+
+ PANACI\n
+ TLTACI\n
+ PVTACI\n  //ilk açı pan ikinci açı tilt motorunun açısını ayarlar
+ HOME00\n
+ ECHO00\n
+
+ DİKKAT!! datayı gönderirken termitte sonuna '\n' charını koyduğu için senin yazmana gerek yok "BOLME1xyz" yazacaksın sadece
+
+ */
 
 //---------------------SİSTEM KOMUTLARI--------------------//
 /* bu komutlar sistem tarafından otomatik olarak gönderilecek olan komutlardır (emir alacağı pc den otomatik gönderilir) */

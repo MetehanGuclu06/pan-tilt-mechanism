@@ -27,25 +27,25 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   ALLOC
  11 .ARM.attributes 00000029  00000000  00000000  0000500c  2**0
                   CONTENTS, READONLY
- 12 .debug_info   0000afdc  00000000  00000000  00005035  2**0
+ 12 .debug_info   0000afe0  00000000  00000000  00005035  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 13 .debug_abbrev 000018be  00000000  00000000  00010011  2**0
+ 13 .debug_abbrev 000018bc  00000000  00000000  00010015  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 14 .debug_aranges 00000c18  00000000  00000000  000118d0  2**3
+ 14 .debug_aranges 00000c18  00000000  00000000  000118d8  2**3
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 15 .debug_rnglists 00000982  00000000  00000000  000124e8  2**0
+ 15 .debug_rnglists 00000982  00000000  00000000  000124f0  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 16 .debug_macro  00016b29  00000000  00000000  00012e6a  2**0
+ 16 .debug_macro  00016b29  00000000  00000000  00012e72  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 17 .debug_line   0000ccdd  00000000  00000000  00029993  2**0
+ 17 .debug_line   0000ccdd  00000000  00000000  0002999b  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 18 .debug_str    0008698d  00000000  00000000  00036670  2**0
+ 18 .debug_str    0008698d  00000000  00000000  00036678  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .comment      00000043  00000000  00000000  000bcffd  2**0
+ 19 .comment      00000043  00000000  00000000  000bd005  2**0
                   CONTENTS, READONLY
- 20 .debug_frame  000032c4  00000000  00000000  000bd040  2**2
+ 20 .debug_frame  000032c4  00000000  00000000  000bd048  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 21 .debug_line_str 0000005b  00000000  00000000  000c0304  2**0
+ 21 .debug_line_str 0000005b  00000000  00000000  000c030c  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -472,7 +472,7 @@ void homeing() {
  8000382:	bd80      	pop	{r7, pc}
 
 08000384 <BOLME1>:
-//-------------------------KOMUTLAR------------------------//
+ */
 
 //---------------------SİSTEM KOMUTLARI--------------------//
 /* bu komutlar sistem tarafından otomatik olarak gönderilecek olan komutlardır (emir alacağı pc den otomatik gönderilir) */
