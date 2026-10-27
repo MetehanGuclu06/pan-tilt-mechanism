@@ -1375,7 +1375,7 @@ int main(void) {
  80008dc:	f7ff fd26 	bl	800032c <startup_homeing>
 
 	// mekanizma stres testi fonksiyonu
-	stres_testi();
+	 stres_testi();
  80008e0:	f7ff ffca 	bl	8000878 <stres_testi>
 	/* USER CODE BEGIN WHILE */
 	while (1) {
