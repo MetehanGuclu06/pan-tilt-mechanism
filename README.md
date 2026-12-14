@@ -7,15 +7,15 @@ A custom-designed, 3D-printed pan-tilt mechanism driven by an STM32 microcontrol
 [![Watch the demo](https://img.youtube.com/vi/lybplBNGlkQ/hqdefault.jpg)](https://youtube.com/shorts/lybplBNGlkQ)
 
 ▶️ **[Watch the mechanism in action](https://youtube.com/shorts/lybplBNGlkQ)**
-To view a video of the mechanism, visit: https://youtube.com/shorts/Kmis3968g-Q?si=oxwkbyOPEoT07ArG
+- **To view a video of the mechanism, visit: https://youtube.com/shorts/Kmis3968g-Q?si=oxwkbyOPEoT07ArG
 
 # pan-tilt-mechanism
 
-• A pan-tilt servo motor control system was developed using the HAL library on an STM32 microcontroller.
-• The mechanism’s 3D model was designed in Fusion 360 and fabricated using a 3D printer.
-• High-torque MG996R servo motors were utilized.
-• A command-line interface was implemented via UART, allowing the user to control the servo angles.
-• Timer/PWM configuration and a command acknowledgment protocol (ACK) were developed and integrated.
+- **A pan-tilt servo motor control system was developed using the HAL library on an STM32 microcontroller.
+- **The mechanism’s 3D model was designed in Fusion 360 and fabricated using a 3D printer.
+- **High-torque MG996R servo motors were utilized.
+- **A command-line interface was implemented via UART, allowing the user to control the servo angles.
+- **Timer/PWM configuration and a command acknowledgment protocol (ACK) were developed and integrated.
 
 ## Highlights
 
