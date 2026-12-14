@@ -571,7 +571,7 @@ int main(void) {
 	startup_homeing(pan_servo_home_angle, tilt_servo_home_angle);
 
 	// mekanizma stres testi fonksiyonu
-	 stres_testi();
+	// stres_testi();
 
 	/* USER CODE END 2 */
 

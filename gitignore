@@ -1,0 +1,16 @@
+# Derleme çıktıları
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.elf
+*.map
+*.list
+
+# IDE ve sistem dosyaları
+.metadata/
+*.launch
+*.bak
+.DS_Store
+Thumbs.db
